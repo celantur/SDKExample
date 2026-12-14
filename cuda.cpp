@@ -165,7 +165,7 @@ int main(int argc, char** argv) {
     // [2026-04-20 06:04:43.248839] [0x00007701a0745000] [info]    Injecting Native NMS and Segmentation Graph...
     // [2026-04-20 06:04:43.249090] [0x00007701a0745000] [info]    NMS and Segmentation Graph Injection Complete.
     CelanturSDK::ModelCompilerParams params;
-    params.inference_plugin = example::tensorrt_plugin;
+    params.inference_plugin = example::tensorrt_plugin();
     params.inference_plugin_group = celantur::PluginGroup::GPUInferenceEngine;
 
     CelanturSDK::ModelCompiler compiler(example::license_file, params);
@@ -178,7 +178,7 @@ int main(int argc, char** argv) {
 
     // Second, create the inference engine and load the compiled model.
     CelanturSDK::CUDAInferenceEngineParams cuda_params;
-    cuda_params.inference_plugin = example::tensorrt_plugin;
+    cuda_params.inference_plugin = example::tensorrt_plugin();
     CelanturSDK::CUDAInferenceEngine engine(cuda_params, example::license_file);
     celantur::InferenceEnginePluginSettings rt_settings = engine.get_inference_settings(model_path_compiled);
     std::cout << "Runtime settings: " << rt_settings << std::endl;
