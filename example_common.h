@@ -1,6 +1,7 @@
 #pragma once
 
 #include <any>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -37,10 +38,30 @@ inline const std::filesystem::path license_file = assets_path / "license";
 inline const std::filesystem::path image_path   = assets_path / "image.jpg";
 inline const std::filesystem::path onnx_file_path = assets_path / "v11-static-fp32-medium-1280.onnx.enc";
 
+// SDK install prefix. A .deb install uses /usr/local. A local build uses its install tree,
+// for example CELANTUR_SDK_PREFIX=/app/output. Inference plugins are loaded from <prefix>/lib.
+inline std::filesystem::path sdk_prefix() {
+    const char* env = std::getenv("CELANTUR_SDK_PREFIX");
+    if (env != nullptr && env[0] != '\0') {
+        return env;
+    }
+    return "/usr/local";
+}
+
+inline std::filesystem::path sdk_lib_dir() {
+    return sdk_prefix() / "lib";
+}
+
 // Inference plugins shipped with the SDK.
-inline const std::filesystem::path onnx_plugin     = "/usr/local/lib/libONNXInference.so";
-inline const std::filesystem::path openvino_plugin = "/usr/local/lib/libOpenVINORuntime.so";
-inline const std::filesystem::path tensorrt_plugin = "/usr/local/lib/libTensorRTRuntime.so";
+inline std::filesystem::path onnx_plugin() {
+    return sdk_lib_dir() / "libONNXInference.so";
+}
+inline std::filesystem::path openvino_plugin() {
+    return sdk_lib_dir() / "libOpenVINORuntime.so";
+}
+inline std::filesystem::path tensorrt_plugin() {
+    return sdk_lib_dir() / "libTensorRTRuntime.so";
+}
 
 // Resolve an asset path by file name, e.g. example::asset("v6-static-fp32.onnx.enc").
 inline std::filesystem::path asset(const std::string& name) {
@@ -54,7 +75,7 @@ inline std::filesystem::path output_file(const std::string& name) {
 }
 
 // Default processor configuration shared by the examples. Pass the inference plugin to use
-// (e.g. example::onnx_plugin). This sets up everything the examples have in common:
+// (e.g. example::onnx_plugin()). This sets up everything the examples have in common:
 //   - Tiling (2x2) with 10% overlap, for more robust detection at the cost of speed.
 //   - A region-of-interest covering the whole image.
 //   - Lowered thresholds for the small/hard classes (face, license plate).
@@ -65,6 +86,7 @@ inline celantur::ProcessorParams make_processor_params(const std::filesystem::pa
 
     // Point the processor at the requested inference plugin.
     params.inference_plugin = inference_plugin;
+    std::cout << "Using inference plugin " << params.inference_plugin << std::endl;
 
     // OpenCV uses BGR by default, but the Celantur SDK uses RGB, so we need to set swapRB to true.
     params.swapRB = true;

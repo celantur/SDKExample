@@ -10,6 +10,9 @@ message("Cpp Processing libraries found: ${CppProcessing_LIBRARIES}")
 add_executable(onnx onnx.cpp)
 target_link_libraries(onnx PRIVATE CppProcessing::CelanturSDK CppProcessing::common-module)
 
+add_executable(presets presets.cpp)
+target_link_libraries(presets PRIVATE CppProcessing::CelanturSDK CppProcessing::common-module)
+
 add_executable(jpeg jpeg.cpp)
 target_link_libraries(jpeg PRIVATE CppProcessing::CelanturSDK CppProcessing::common-module)
 

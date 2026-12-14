@@ -93,7 +93,7 @@ int main(int argc, char** argv) {
     if (!std::filesystem::exists(model_path_compiled)) {
         // Preload model to get to the compilation settings
         CelanturSDK::ModelCompilerParams compiler_params;
-        compiler_params.inference_plugin = example::tensorrt_plugin;
+        compiler_params.inference_plugin = example::tensorrt_plugin();
         CelanturSDK::ModelCompiler compiler(example::license_file, compiler_params);
         celantur::InferenceEnginePluginCompileSettings settings = compiler.preload_model(model_path);
 
@@ -111,7 +111,7 @@ int main(int argc, char** argv) {
     }
 
     // Second, start the processor with the compiled model
-    celantur::ProcessorParams params = example::make_processor_params(example::tensorrt_plugin);
+    celantur::ProcessorParams params = example::make_processor_params(example::tensorrt_plugin());
     std::cout << "Looking for license at " << example::license_file << std::endl;
 
     // Start the processor with given parameters and license file

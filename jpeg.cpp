@@ -30,7 +30,7 @@
 int main(int argc, char** argv) {
     // Build the shared processor configuration (tiling, overlap, ROI, thresholds and per-object-type
     // processing config). See example::make_processor_params in example_common.h for the details.
-    celantur::ProcessorParams params = example::make_processor_params(example::onnx_plugin);
+    celantur::ProcessorParams params = example::make_processor_params(example::onnx_plugin());
 
     // When using celantur load function, image is already in RGB, so no swap is needed.
     params.swapRB = false;

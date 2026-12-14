@@ -12,7 +12,7 @@
 
 int main(int argc, char** argv) {
     // Build the shared processor configuration for the CPU (ONNX) inference plugin
-    celantur::ProcessorParams params = example::make_processor_params(example::onnx_plugin);
+    celantur::ProcessorParams params = example::make_processor_params(example::onnx_plugin());
     std::cout << "Looking for license at " << example::license_file << std::endl;
 
     // Start the processor with given parameters and license file

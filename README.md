@@ -6,7 +6,7 @@ This repository contains example programs that show how to integrate the [Celant
 
 ## Prerequisites
 
-The SDK is shipped as a Debian package. Shared libraries and headers are installed under `/usr/local/`.
+The SDK is shipped as a Debian package. Shared libraries and headers are installed under `/usr/local/`. Examples load inference plugins from `$CELANTUR_SDK_PREFIX/lib`, which defaults to `/usr/local/lib`. Set `CELANTUR_SDK_PREFIX` to another install tree (for example `/app/output`) when the SDK was not installed from the `.deb`.
 
 See the [installation guide](https://doc.celantur.com/sdk/requirements-and-installation/installation) for setup instructions.
 
@@ -17,6 +17,7 @@ Start with [onnx.cpp](onnx.cpp), then explore the other examples as needed.
 | Example | What it demonstrates |
 | --- | --- |
 | [onnx.cpp](onnx.cpp) | Minimal CPU anonymisation with the ONNX inference engine, plus tuning inference settings such as thread count and optimisation level. |
+| [presets.cpp](presets.cpp) | Switch processor presets from CommonParameters.h. Defaults to black fill of faces and license plates; pass another preset name to try it. |
 | [openvino.cpp](openvino.cpp) | Compile and run a model with the OpenVINO CPU inference engine. |
 | [tensorrt.cpp](tensorrt.cpp) | Compile and run a model on GPU with TensorRT, including precision and optimisation level. |
 | [cuda.cpp](cuda.cpp) | Full GPU inference pipeline without copying image data back to the CPU. |
@@ -76,15 +77,30 @@ After building, run the examples from `build/`:
 
 ```bash
 ./onnx
+./presets
+./presets face-license-plate
+./presets person-vehicle-fill
 ./jpeg
 ./openvino
 # ...
 ```
 
+`presets` writes `output/presets-<preset-name>.jpg`. With no argument it uses `face-license-plate-fill` (black faces and license plates). Other names: `face-license-plate`, `person-vehicle`, `person-vehicle-fill`, `detect-only`.
+
+### SDK install path
+
+`CELANTUR_SDK_PREFIX` selects where the examples load inference plugins from (`<prefix>/lib/libONNXInference.so` and the other engines). Leave it unset for a `.deb` install (`/usr/local`). For a local build:
+
+```bash
+export CELANTUR_SDK_PREFIX=/app/output
+export LD_LIBRARY_PATH=$CELANTUR_SDK_PREFIX/lib:$LD_LIBRARY_PATH
+./presets
+```
+
 If you get
 > error while loading shared libraries: libprocessing.so: cannot open shared object file
 
-... add the SDK library path:
+... add the SDK library path. For a `.deb` install that is `/usr/local/lib`:
 
 ```bash
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/local/lib/
